@@ -1,0 +1,39 @@
+{
+  "name": "qa-kpi-command-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QA KPI Command Center — a leadership scorecard and department goals app for Raul Barrios.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --experimental-strip-types src/server/index.ts",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node --experimental-strip-types src/server/index.ts",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "verify": "npm run check && npm test && npm run build && npm run test:e2e"
+  },
+  "dependencies": {
+    "pg": "^8.16.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.3",
+    "@types/pg": "^8.15.6",
+    "@types/react": "^18.3.27",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "ajv": "^8.17.1",
+    "concurrently": "^9.2.1",
+    "@playwright/test": "^1.57.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.1",
+    "vitest": "^3.2.4"
+  }
+}

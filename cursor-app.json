@@ -1,0 +1,5 @@
+{
+  "name": "QA KPI Command Center",
+  "description": "QA leadership scorecard and department goals for Raul Barrios. Reads are public when the app is shared; writes require Grok Build sign-in.",
+  "database": "postgres"
+}

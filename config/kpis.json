@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "schemaVersion": 1,
+    "title": "QA KPI Command Center",
+    "owner": "Raul Barrios",
+    "role": "QA Manager · Quality Engineering",
+    "lede": "A leadership scorecard of quality, velocity, automation, and process KPIs, plus the department goals behind them. Mock data for a hiring review, not a live quality system.",
+    "asOf": "2026-12-18",
+    "companionUrl": "https://raulbarrios23-git.github.io/defect-leakage-dashboard/",
+    "companionLabel": "Production Defect Leakage, 2026",
+    "years": [2026, 2027]
+  },
+  "kpis": [
+    {
+      "id": "escape-rate",
+      "name": "Production defect escape rate",
+      "category": "Quality",
+      "owner": "Raul Barrios",
+      "unit": "%",
+      "direction": "lower",
+      "decimals": 1,
+      "description": "Production defects divided by all defects found for the release. Lower means fewer escapes.",
+      "notes": "July's release train pushed the rate back up to 7.0%. Recovery after that came from a mandatory critical-path review before each production cut. December is month-to-date and sits under the 5% annual target.",
+      "series": {
+        "2026": { "baseline": 8.4, "target": 5, "actuals": [8.1, 7.6, 7.1, 6.8, 6.2, 6.4, 7, 6.3, 5.8, 5.4, 5.1, 4.7] },
+        "2027": { "baseline": 4.7, "target": 3.2, "actuals": [null, null, null, null, null, null, null, null, null, null, null, null] }
+      }
+    },
+    {
+      "id": "dre",
+      "name": "Defect removal efficiency",
+      "category": "Quality",
+      "owner": "Raul Barrios",
+      "unit": "%",
+      "direction": "higher",
+      "decimals": 1,
+      "description": "Defects removed before production, divided by all defects. For this population it is the complement of the escape rate.",
+      "notes": "DRE moves with the escape rate because both use the same defect population. The 95% target is the same bar as a 5% escape rate.",
+      "series": {
+        "2026": { "baseline": 91.6, "target": 95, "actuals": [91.9, 92.4, 92.9, 93.2, 93.8, 93.6, 93, 93.7, 94.2, 94.6, 94.9, 95.3] },
+        "2027": { "baseline": 95.3, "target": 96.8, "actuals": [null, null, null, null, null, null, null, null, null, null, null, null] }
+      }
+    },
+    {
+      "id": "automation-coverage",
+      "name": "Test automation coverage",
+      "category": "Automation",
+      "owner": "Priya Shah",
+      "unit": "%",
+      "direction": "higher",
+      "decimals": 0,
+      "description": "Automated regression cases divided by the regression cases the release actually runs.",
+      "notes": "Coverage stalled in July while the team quarantined flakes, then climbed again. December is one point short of the 70% target.",
+      "series": {
+        "2026": { "baseline": 41, "target": 70, "actuals": [43, 46, 48, 51, 54, 56, 55, 58, 61, 64, 67, 69] },
+        "2027": { "baseline": 69, "target": 85, "actuals": [null, null, null, null, null, null, null, null, null, null, null, null] }
+      }
+    },
+    {
+      "id": "regression-pass",
+      "name": "Regression pass rate",
+      "category": "Automation",
+      "owner": "Priya Shah",
+      "unit": "%",
+      "direction": "higher",
+      "decimals": 1,
+      "description": "Nightly regression tests that passed on the release candidate, divided by tests executed that night.",
+      "notes": "The July dip matches the escape-rate slip. The suite is healthy and still short of 98%.",
+      "series": {
+        "2026": { "baseline": 91, "target": 98, "actuals": [92.4, 93.1, 94, 94.6, 95.2, 94.1, 93.4, 95, 96.1, 96.8, 97.2, 97.4] },
+        "2027": { "baseline": 97.4, "target": 99, "actuals": [null, null, null, null, null, null, null, null, null, null, null, null] }
+      }
+    },
+    {
+      "id": "mttd-critical",
+      "name": "Mean time to detect critical defects",
+      "category": "Velocity",
+      "owner": "Alex Nguyen",
+      "unit": "hours",
+      "direction": "lower",
+      "decimals": 0,
+      "description": "Hours from the production start of a critical defect until QA or monitoring records it.",
+      "notes": "Detection improved from 26 hours to 13, which is still above the 8-hour target. Synthetic monitors on checkout are the 2027 lever.",
+      "series": {
+        "2026": { "baseline": 28, "target": 8, "actuals": [26, 24, 22, 21, 19, 20, 18, 17, 16, 15, 14, 13] },
+        "2027": { "baseline": 13, "target": 6, "actuals": [null, null, null, null, null, null, null, null, null, null, null, null] }
+      }
+    },
+    {
+      "id": "mttr-critical",
+      "name": "Mean time to resolve critical defects",
+      "category": "Velocity",
+      "owner": "Alex Nguyen",
+      "unit": "hours",
+      "direction": "lower",
+      "decimals": 0,
+      "description": "Hours from detection of a critical defect until the fix is verified in production.",
+      "notes": "December is 26 hours against a 24-hour target, inside the at-risk band. The remaining wait is mostly weekend coverage.",
+      "series": {
+        "2026": { "baseline": 64, "target": 24, "actuals": [60, 55, 50, 46, 42, 40, 38, 34, 32, 30, 28, 26] },
+        "2027": { "baseline": 26, "target": 16, "actuals": [null, null, null, null, null, null, null, null, null, null, null, null] }
+      }
+    },
+    {
+      "id": "release-ontime",
+      "name": "Release on-time rate",
+      "category": "Velocity",
+      "owner": "Elena Varga",
+      "unit": "%",
+      "direction": "higher",
+      "decimals": 0,
+      "description": "Planned releases that shipped in their scheduled window. A scope cut counts as not on time.",
+      "notes": "The rate climbed from 74% to 88% against a 90% target. Late test-environment handoffs are the usual cause of a miss.",
+      "series": {
+        "2026": { "baseline": 72, "target": 90, "actuals": [74, 76, 78, 80, 81, 79, 82, 84, 85, 86, 87, 88] },
+        "2027": { "baseline": 88, "target": 95, "actuals": [null, null, null, null, null, null, null, null, null, null, null, null] }
+      }
+    },
+    {
+      "id": "cycle-time",
+      "name": "Test cycle time",
+      "category": "Velocity",
+      "owner": "Marco Diaz",
+      "unit": "days",
+      "direction": "lower",
+      "decimals": 1,
+      "description": "Median calendar days from test kickoff to the release recommendation.",
+      "notes": "Environment waits were the main drag in the first half. December is 6.8 days against a 6-day target.",
+      "series": {
+        "2026": { "baseline": 11, "target": 6, "actuals": [10.5, 10.2, 9.8, 9.5, 9.1, 9.4, 8.8, 8.4, 8.1, 7.6, 7.2, 6.8] },
+        "2027": { "baseline": 6.8, "target": 5, "actuals": [null, null, null, null, null, null, null, null, null, null, null, null] }
+      }
+    },
+    {
+      "id": "traceability",
+      "name": "Requirements to test traceability",
+      "category": "Process",
+      "owner": "Jordan Blake",
+      "unit": "%",
+      "direction": "higher",
+      "decimals": 0,
+      "description": "In-scope requirements with at least one linked test executed for the release, divided by requirements in scope.",
+      "notes": "A requirements-import backlog in the second half left traceability at 81% against a 98% target. This is the audit gap.",
+      "series": {
+        "2026": { "baseline": 74, "target": 98, "actuals": [76, 78, 80, 82, 84, 85, 83, 82, 81, 80, 81, 81] },
+        "2027": { "baseline": 81, "target": 100, "actuals": [null, null, null, null, null, null, null, null, null, null, null, null] }
+      }
+    },
+    {
+      "id": "flaky-rate",
+      "name": "Flaky test rate",
+      "category": "Automation",
+      "owner": "Priya Shah",
+      "unit": "%",
+      "direction": "lower",
+      "decimals": 1,
+      "description": "Automated tests that both passed and failed on the same build without a product change, divided by tests executed.",
+      "notes": "Down from 10.8% to 7.4%, still well above the 3% target. Quarantine is in place. The fix rate is the gap.",
+      "series": {
+        "2026": { "baseline": 11.2, "target": 3, "actuals": [10.8, 10.1, 9.6, 9.2, 8.8, 9.4, 8.6, 8.1, 7.9, 7.6, 7.5, 7.4] },
+        "2027": { "baseline": 7.4, "target": 2, "actuals": [null, null, null, null, null, null, null, null, null, null, null, null] }
+      }
+    },
+    {
+      "id": "uat-first-pass",
+      "name": "UAT sign-off on first pass",
+      "category": "Process",
+      "owner": "Raul Barrios",
+      "unit": "%",
+      "direction": "higher",
+      "decimals": 0,
+      "description": "UAT cycles signed off on the first pass, divided by UAT cycles started.",
+      "notes": "The July miss was a requirements gap, not an environment miss. December is 86% against an 85% target.",
+      "series": {
+        "2026": { "baseline": 61, "target": 85, "actuals": [63, 66, 68, 70, 72, 74, 71, 76, 78, 81, 84, 86] },
+        "2027": { "baseline": 86, "target": 92, "actuals": [null, null, null, null, null, null, null, null, null, null, null, null] }
+      }
+    }
+  ],
+  "goals": [
+    {
+      "id": "g2026-escape",
+      "year": 2026,
+      "title": "Reduce production escape rate to 5%",
+      "description": "Bring the monthly escape rate to the annual bar of 5% or lower, and hold defect removal efficiency at 95% or better on the same population.",
+      "category": "Quality",
+      "owner": "Raul Barrios",
+      "start": "2026-01-06",
+      "due": "2026-12-15",
+      "status": "done",
+      "progress": 100,
+      "kpiIds": ["escape-rate", "dre"],
+      "keyResults": [
+        { "id": "kr-escape-review", "title": "Critical-path review before every production cut", "progress": 100 },
+        { "id": "kr-escape-rate", "title": "Closing month escape rate at or under 5%", "progress": 100 },
+        { "id": "kr-dre", "title": "Defect removal efficiency at or above 95%", "progress": 100 }
+      ]
+    },
+    {
+      "id": "g2026-automation",
+      "year": 2026,
+      "title": "Raise regression automation coverage to 70%",
+      "description": "Automate the release regression suite to 70% of executed cases without letting the nightly pass rate fall apart.",
+      "category": "Automation",
+      "owner": "Priya Shah",
+      "start": "2026-01-13",
+      "due": "2026-12-31",
+      "status": "at_risk",
+      "progress": 92,
+      "kpiIds": ["automation-coverage", "regression-pass"],
+      "keyResults": [
+        { "id": "kr-paths", "title": "Checkout and billing critical paths covered", "progress": 100 },
+        { "id": "kr-nightly", "title": "Unattended nightly regression running in CI", "progress": 100 },
+        { "id": "kr-coverage-70", "title": "Coverage at 70%", "progress": 85 }
+      ]
+    },
+    {
+      "id": "g2026-shift-left",
+      "year": 2026,
+      "title": "Shift-left testing inside sprints",
+      "description": "Move test design into sprint planning so UAT is confirming behavior instead of discovering it.",
+      "category": "Process",
+      "owner": "Raul Barrios",
+      "start": "2026-02-02",
+      "due": "2026-09-30",
+      "status": "done",
+      "progress": 100,
+      "kpiIds": ["cycle-time", "uat-first-pass"],
+      "keyResults": [
+        { "id": "kr-planning", "title": "Test design is part of sprint planning", "progress": 100 },
+        { "id": "kr-amigos", "title": "Three-amigos review on stories above the size threshold", "progress": 100 },
+        { "id": "kr-uat", "title": "UAT first-pass sign-off at or above 85%", "progress": 100 }
+      ]
+    },
+    {
+      "id": "g2026-gates",
+      "year": 2026,
+      "title": "Put quality gates on the release pipeline",
+      "description": "Quality gates now block a release when critical regression tests fail. The flake exit criterion is still missed, so this stays at risk rather than done.",
+      "category": "Automation",
+      "owner": "Elena Varga",
+      "start": "2026-03-01",
+      "due": "2026-11-30",
+      "status": "at_risk",
+      "progress": 70,
+      "kpiIds": ["flaky-rate", "regression-pass"],
+      "keyResults": [
+        { "id": "kr-block", "title": "Block release on critical regression failures", "progress": 100 },
+        { "id": "kr-quarantine", "title": "Flaky tests quarantined within 48 hours", "progress": 60 },
+        { "id": "kr-flake-3", "title": "Flaky test rate under 3%", "progress": 30 }
+      ]
+    },
+    {
+      "id": "g2026-environments",
+      "year": 2026,
+      "title": "Make test environments and data ready on demand",
+      "description": "Remove environment and data waits from the critical path of a test cycle.",
+      "category": "Process",
+      "owner": "Marco Diaz",
+      "start": "2026-01-20",
+      "due": "2026-10-31",
+      "status": "done",
+      "progress": 100,
+      "kpiIds": ["cycle-time"],
+      "keyResults": [
+        { "id": "kr-refresh", "title": "Nightly masked data refresh for staging", "progress": 100 },
+        { "id": "kr-booking", "title": "Environment booking under one hour", "progress": 100 },
+        { "id": "kr-seed", "title": "Seeded accounts available for UAT", "progress": 100 }
+      ]
+    },
+    {
+      "id": "g2026-upskilling",
+      "year": 2026,
+      "title": "Upskill the quality engineering team",
+      "description": "Build a bench that can lead automation, incident review, and coaching without a single point of failure. Tracked through key results rather than a single KPI.",
+      "category": "People/Team",
+      "owner": "Raul Barrios",
+      "start": "2026-01-15",
+      "due": "2026-12-31",
+      "status": "on_track",
+      "progress": 80,
+      "kpiIds": [],
+      "keyResults": [
+        { "id": "kr-cert", "title": "ISTQB or equivalent for four analysts", "progress": 75 },
+        { "id": "kr-pairing", "title": "Automation pairing rotation in place", "progress": 100 },
+        { "id": "kr-incident", "title": "Incident-review facilitation training complete", "progress": 80 }
+      ]
+    },
+    {
+      "id": "g2026-audit",
+      "year": 2026,
+      "title": "Be ready for the validation audit",
+      "description": "The validation pack template is approved. Traceability and the dry-run findings are not, so the goal is off track.",
+      "category": "Compliance",
+      "owner": "Jordan Blake",
+      "start": "2026-04-01",
+      "due": "2026-12-01",
+      "status": "off_track",
+      "progress": 55,
+      "kpiIds": ["traceability"],
+      "keyResults": [
+        { "id": "kr-trace", "title": "Traceability at 95% for in-scope requirements", "progress": 40 },
+        { "id": "kr-pack", "title": "Validation pack template approved", "progress": 100 },
+        { "id": "kr-dry", "title": "Dry-run audit with both findings closed", "progress": 30 }
+      ]
+    },
+    {
+      "id": "g2027-escape",
+      "year": 2027,
+      "title": "Reduce production escape rate to 3.2%",
+      "description": "Hold the gain from 2026 and take the escape rate from 4.7% to 3.2%, with defect removal efficiency at 96.8% or better.",
+      "category": "Quality",
+      "owner": "Raul Barrios",
+      "start": "2027-01-05",
+      "due": "2027-12-15",
+      "status": "not_started",
+      "progress": 0,
+      "kpiIds": ["escape-rate", "dre"],
+      "keyResults": [
+        { "id": "kr-2027-escape", "title": "Monthly escape rate at or under 3.2% by Q4", "progress": 0 },
+        { "id": "kr-2027-dre", "title": "Defect removal efficiency at or above 96.8%", "progress": 0 },
+        { "id": "kr-2027-severity", "title": "Severity review within one business day of detection", "progress": 0 }
+      ]
+    },
+    {
+      "id": "g2027-automation",
+      "year": 2027,
+      "title": "Raise automation coverage to 85%",
+      "description": "Extend coverage from the regression suite into API contracts and the pull-request smoke path.",
+      "category": "Automation",
+      "owner": "Priya Shah",
+      "start": "2027-01-05",
+      "due": "2027-09-30",
+      "status": "not_started",
+      "progress": 0,
+      "kpiIds": ["automation-coverage"],
+      "keyResults": [
+        { "id": "kr-2027-api", "title": "Contract tests cover 90% of public APIs", "progress": 0 },
+        { "id": "kr-2027-smoke", "title": "UI smoke runs on every pull request", "progress": 0 },
+        { "id": "kr-2027-85", "title": "Regression automation coverage at 85%", "progress": 0 }
+      ]
+    },
+    {
+      "id": "g2027-shift-left",
+      "year": 2027,
+      "title": "Shift-left testing in every sprint",
+      "description": "Acceptance tests are written before development finishes, and median test cycle time is 5 days or less.",
+      "category": "Process",
+      "owner": "Raul Barrios",
+      "start": "2027-01-05",
+      "due": "2027-06-30",
+      "status": "not_started",
+      "progress": 0,
+      "kpiIds": ["cycle-time", "uat-first-pass"],
+      "keyResults": [
+        { "id": "kr-2027-accept", "title": "Acceptance tests before dev-complete on 90% of stories", "progress": 0 },
+        { "id": "kr-2027-cycle", "title": "Test cycle time at or under 5 days", "progress": 0 },
+        { "id": "kr-2027-uat", "title": "UAT first-pass sign-off at or above 92%", "progress": 0 }
+      ]
+    },
+    {
+      "id": "g2027-gates",
+      "year": 2027,
+      "title": "Enforce CI/CD quality gates on every deploy",
+      "description": "The same gate runs on main and on release branches, and the flake rate is low enough that the gate is trusted.",
+      "category": "Automation",
+      "owner": "Elena Varga",
+      "start": "2027-01-12",
+      "due": "2027-06-30",
+      "status": "not_started",
+      "progress": 0,
+      "kpiIds": ["flaky-rate", "regression-pass", "release-ontime"],
+      "keyResults": [
+        { "id": "kr-2027-flake", "title": "Flaky test rate at or under 2%", "progress": 0 },
+        { "id": "kr-2027-branches", "title": "Gate required on main and release branches", "progress": 0 },
+        { "id": "kr-2027-ontime", "title": "Release on-time rate at or above 95%", "progress": 0 }
+      ]
+    },
+    {
+      "id": "g2027-environments",
+      "year": 2027,
+      "title": "Test environment and data ready within 30 minutes",
+      "description": "A pull request can get an ephemeral environment and masked, production-like data without a manual queue.",
+      "category": "Process",
+      "owner": "Marco Diaz",
+      "start": "2027-02-01",
+      "due": "2027-08-31",
+      "status": "not_started",
+      "progress": 0,
+      "kpiIds": ["cycle-time"],
+      "keyResults": [
+        { "id": "kr-2027-ephemeral", "title": "Ephemeral environment for each pull request", "progress": 0 },
+        { "id": "kr-2027-mask", "title": "Masked production-like data refreshed weekly", "progress": 0 },
+        { "id": "kr-2027-restore", "title": "Restore drill passed", "progress": 0 }
+      ]
+    },
+    {
+      "id": "g2027-upskilling",
+      "year": 2027,
+      "title": "Certify the quality engineering squad",
+      "description": "Every QE role is in a certification cohort or already certified, with mentoring pairs and an internal talk cadence.",
+      "category": "People/Team",
+      "owner": "Raul Barrios",
+      "start": "2027-01-15",
+      "due": "2027-11-30",
+      "status": "not_started",
+      "progress": 0,
+      "kpiIds": [],
+      "keyResults": [
+        { "id": "kr-2027-cert", "title": "Every QE staff member certified or in a cohort", "progress": 0 },
+        { "id": "kr-2027-talks", "title": "Two internal tech talks each quarter", "progress": 0 },
+        { "id": "kr-2027-mentors", "title": "Mentoring pairs assigned", "progress": 0 }
+      ]
+    },
+    {
+      "id": "g2027-audit",
+      "year": 2027,
+      "title": "Close the annual validation review with no major findings",
+      "description": "Traceability on the regulated scope is complete, and the evidence pack is generated from the lifecycle tool.",
+      "category": "Compliance",
+      "owner": "Jordan Blake",
+      "start": "2027-03-01",
+      "due": "2027-12-01",
+      "status": "not_started",
+      "progress": 0,
+      "kpiIds": ["traceability"],
+      "keyResults": [
+        { "id": "kr-2027-trace", "title": "100% traceability on the regulated scope", "progress": 0 },
+        { "id": "kr-2027-evidence", "title": "Evidence pack generated from the lifecycle tool", "progress": 0 },
+        { "id": "kr-2027-findings", "title": "Dry run has zero major findings", "progress": 0 }
+      ]
+    }
+  ]
+}
