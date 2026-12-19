@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
+import { Readable } from "node:stream";
 import { authConfigFromEnv, resolveViewer, sessionFor, writeDecision, type AuthConfig, type Viewer } from "./auth.ts";
 import {
   addGoal,
@@ -323,4 +324,54 @@ export function startServer(options: AppOptions & { port: number; host?: string 
     server.once("error", reject);
     server.listen(options.port, host, () => resolveListen(server));
   });
+}
+
+/** Published hosts invoke web Request handlers, not the local Node server. */
+export async function handleWebRequest(
+  request: Request,
+  handler: (req: IncomingMessage, res: ServerResponse) => Promise<void>,
+): Promise<Response> {
+  const url = new URL(request.url);
+  const body = request.method === "GET" || request.method === "HEAD" ? Buffer.alloc(0) : Buffer.from(await request.arrayBuffer());
+  const req = Readable.from(body.length ? [body] : []) as unknown as IncomingMessage;
+  const headers: IncomingMessage["headers"] = {};
+  request.headers.forEach((value, key) => {
+    headers[key.toLowerCase()] = value;
+  });
+  req.method = request.method;
+  req.url = `${url.pathname}${url.search}`;
+  req.headers = headers;
+
+  let status = 200;
+  const responseHeaders: Record<string, string> = {};
+  let settle: (response: Response) => void = () => undefined;
+  const done = new Promise<Response>((resolveDone) => {
+    settle = resolveDone;
+  });
+  const res = {
+    writeHead(code: number, hdrs?: Record<string, string | number | readonly string[]>) {
+      status = code;
+      if (hdrs) {
+        for (const [key, value] of Object.entries(hdrs)) {
+          responseHeaders[key] = Array.isArray(value) ? value.join(", ") : String(value);
+        }
+      }
+      return res;
+    },
+    end(payload?: unknown) {
+      const bodyOut =
+        payload === undefined || payload === null
+          ? null
+          : typeof payload === "string"
+            ? payload
+            : Buffer.isBuffer(payload)
+              ? new Uint8Array(payload)
+              : String(payload);
+      settle(new Response(bodyOut, { status, headers: responseHeaders }));
+      return res;
+    },
+  } as unknown as ServerResponse;
+
+  await handler(req, res);
+  return done;
 }
