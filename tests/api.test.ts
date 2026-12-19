@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AuthConfig } from "../src/server/auth.ts";
-import { createHandler } from "../src/server/http.ts";
+import { createHandler, handleWebRequest } from "../src/server/http.ts";
 import { createFileStore, createMemoryStore, readSeed } from "../src/server/store.ts";
 import { buildHash, parseHash } from "../src/client/router.ts";
 import type { Scorecard } from "../src/shared/types.ts";
@@ -212,6 +212,42 @@ describe("scorecard API", () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("published web handler", () => {
+  it("serves the read API and rejects anonymous writes", async () => {
+    const seed = await readSeed(seedPath);
+    const store = createMemoryStore(seed);
+    const handler = createHandler({
+      store,
+      seed: structuredClone(seed),
+      auth: {
+        mode: "hosted",
+        appId: "app_test",
+        issuer: "https://issuer.test",
+        getKey: async () => undefined,
+      },
+    });
+    const health = await handleWebRequest(new Request("https://qa-kpi.example/api/health"), handler);
+    expect(health.status).toBe(200);
+    expect(await health.json()).toMatchObject({ ok: true, service: "qa-kpi-command-center" });
+
+    const scorecard = await handleWebRequest(new Request("https://qa-kpi.example/api/scorecard"), handler);
+    expect(scorecard.status).toBe(200);
+    const doc = (await scorecard.json()) as Scorecard;
+    expect(doc.meta.title).toBe("QA KPI Command Center");
+    expect(doc.kpis.length).toBeGreaterThan(0);
+
+    const denied = await handleWebRequest(
+      new Request("https://qa-kpi.example/api/meta", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...seed.meta, lede: "Anonymous edit." }),
+      }),
+      handler,
+    );
+    expect(denied.status).toBe(401);
   });
 });
 
