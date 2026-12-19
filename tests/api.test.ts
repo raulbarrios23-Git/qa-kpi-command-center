@@ -248,6 +248,32 @@ describe("published web handler", () => {
       handler,
     );
     expect(denied.status).toBe(401);
+
+    const nodeLike = await handleWebRequest(
+      {
+        method: "GET",
+        url: "/api/scorecard",
+        headers: { accept: "application/json" },
+      },
+      handler,
+    );
+    expect(nodeLike.status).toBe(200);
+    const nodeDoc = (await nodeLike.json()) as Scorecard;
+    expect(nodeDoc.kpis.length).toBeGreaterThan(0);
+
+    const nodeWrite = await handleWebRequest(
+      {
+        method: "PUT",
+        url: "/api/scorecard",
+        headers: { "content-type": "application/json" },
+        arrayBuffer: async () => {
+          const bytes = new TextEncoder().encode(JSON.stringify({ ...seed, meta: { ...seed.meta, lede: "Nope." } }));
+          return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        },
+      },
+      handler,
+    );
+    expect(nodeWrite.status).toBe(401);
   });
 });
 

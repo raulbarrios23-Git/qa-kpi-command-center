@@ -158,19 +158,22 @@ export async function createPostgresStore(databaseUrl: string, seed: Scorecard):
   const applied = await pool.query<{ id: string }>("SELECT id FROM schema_migrations");
   const seen = new Set(applied.rows.map((row) => row.id));
   if (!seen.has("001_init")) {
+    // One statement per call. A pooled Postgres rejects several commands in one prepared query.
     await pool.query(`
       CREATE TABLE IF NOT EXISTS scorecard_document (
         id integer PRIMARY KEY CHECK (id = 1),
         document jsonb NOT NULL,
         updated_at timestamptz NOT NULL DEFAULT now()
-      );
+      )
+    `);
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS app_access (
         id integer PRIMARY KEY CHECK (id = 1),
         owner_sub text,
         owner_user_id bigint,
         owner_label text,
         claimed_at timestamptz
-      );
+      )
     `);
     await pool.query("INSERT INTO schema_migrations (id) VALUES ($1) ON CONFLICT DO NOTHING", ["001_init"]);
   }

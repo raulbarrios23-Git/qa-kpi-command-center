@@ -11,7 +11,7 @@ const dataDir = process.env.DATA_DIR || resolve(root, "data");
 const docsDir = process.env.DOCS_DIR || resolve(root, "docs");
 
 const seed = await readSeed(seedPath);
-const databaseUrl = process.env.DATABASE_URL?.trim();
+const databaseUrl = process.env.DATABASE_URL_UNPOOLED?.trim() || process.env.DATABASE_URL?.trim();
 const published = Boolean(process.env.CURSOR_APP_ID?.trim() || process.env.VERCEL?.trim());
 if (published && !databaseUrl) {
   throw new Error("DATABASE_URL is not set: declare the database in cursor-app.json and publish again");

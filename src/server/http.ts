@@ -326,28 +326,79 @@ export function startServer(options: AppOptions & { port: number; host?: string 
   });
 }
 
+type HeaderSource = Headers | IncomingMessage["headers"];
+
+export type HostRequest = {
+  method?: string;
+  url?: string;
+  headers?: HeaderSource;
+  arrayBuffer?: () => Promise<ArrayBuffer>;
+};
+
+/** The hosted function may receive a web Request or a Node request whose url is only a path. */
+export function requestUrl(request: HostRequest): URL {
+  const raw = request.url || "/";
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") return parsed;
+  } catch {
+    // Node's IncomingMessage.url is a path, which URL cannot parse alone.
+  }
+  return new URL(raw, "http://localhost");
+}
+
+function copyHeaders(source: HeaderSource | undefined): IncomingMessage["headers"] {
+  const headers: IncomingMessage["headers"] = {};
+  if (!source) return headers;
+  if (typeof (source as Headers).forEach === "function" && typeof (source as Headers).get === "function") {
+    (source as Headers).forEach((value, key) => {
+      headers[key.toLowerCase()] = value;
+    });
+    return headers;
+  }
+  for (const [key, value] of Object.entries(source)) {
+    if (value !== undefined) headers[key.toLowerCase()] = value;
+  }
+  return headers;
+}
+
+async function readBody(request: HostRequest, method: string): Promise<Buffer> {
+  if (method === "GET" || method === "HEAD") return Buffer.alloc(0);
+  if (typeof request.arrayBuffer === "function") return Buffer.from(await request.arrayBuffer());
+  const stream = request as HostRequest & AsyncIterable<Buffer | Uint8Array | string>;
+  if (typeof stream[Symbol.asyncIterator] !== "function") return Buffer.alloc(0);
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return chunks.length ? Buffer.concat(chunks) : Buffer.alloc(0);
+}
+
 /** Published hosts invoke web Request handlers, not the local Node server. */
 export async function handleWebRequest(
-  request: Request,
+  request: HostRequest,
   handler: (req: IncomingMessage, res: ServerResponse) => Promise<void>,
 ): Promise<Response> {
-  const url = new URL(request.url);
-  const body = request.method === "GET" || request.method === "HEAD" ? Buffer.alloc(0) : Buffer.from(await request.arrayBuffer());
+  const url = requestUrl(request);
+  const method = request.method || "GET";
+  const body = await readBody(request, method);
   const req = Readable.from(body.length ? [body] : []) as unknown as IncomingMessage;
-  const headers: IncomingMessage["headers"] = {};
-  request.headers.forEach((value, key) => {
-    headers[key.toLowerCase()] = value;
-  });
-  req.method = request.method;
+  req.method = method;
   req.url = `${url.pathname}${url.search}`;
-  req.headers = headers;
+  req.headers = copyHeaders(request.headers);
 
   let status = 200;
   const responseHeaders: Record<string, string> = {};
+  let settled = false;
   let settle: (response: Response) => void = () => undefined;
   const done = new Promise<Response>((resolveDone) => {
     settle = resolveDone;
   });
+  function finish(response: Response) {
+    if (settled) return;
+    settled = true;
+    settle(response);
+  }
   const res = {
     writeHead(code: number, hdrs?: Record<string, string | number | readonly string[]>) {
       status = code;
@@ -367,11 +418,29 @@ export async function handleWebRequest(
             : Buffer.isBuffer(payload)
               ? new Uint8Array(payload)
               : String(payload);
-      settle(new Response(bodyOut, { status, headers: responseHeaders }));
+      finish(new Response(bodyOut, { status, headers: responseHeaders }));
       return res;
     },
   } as unknown as ServerResponse;
 
-  await handler(req, res);
+  try {
+    await handler(req, res);
+  } catch (error) {
+    console.error(error);
+    finish(
+      new Response(JSON.stringify({ error: "The scorecard service hit an unexpected error." }), {
+        status: 500,
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+      }),
+    );
+  }
+  if (!settled) {
+    finish(
+      new Response(JSON.stringify({ error: "The scorecard service did not respond." }), {
+        status: 500,
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+      }),
+    );
+  }
   return done;
 }
