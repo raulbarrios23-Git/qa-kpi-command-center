@@ -452,6 +452,10 @@ var LOCAL_VIEWER = {
   name: "Raul Barrios",
   userId: 0
 };
+var EDITOR_EMAIL = "raulbarrios23@gmail.com";
+function isEditor(viewer) {
+  return viewer.kind === "person" && viewer.emailVerified && viewer.email.trim().toLowerCase() === EDITOR_EMAIL;
+}
 function headerValue(req, name) {
   const raw = req.headers[name.toLowerCase()];
   if (Array.isArray(raw)) return raw.join(", ");
@@ -540,7 +544,8 @@ function viewerFromClaims(claims) {
     sub,
     name,
     userId: Number(user[1]),
-    email: typeof claims.email === "string" ? claims.email : ""
+    email: typeof claims.email === "string" ? claims.email : "",
+    emailVerified: claims.email_verified === true
   };
 }
 async function resolveViewer(req, config) {
@@ -558,22 +563,23 @@ function writeDecision(viewer, access) {
     };
   }
   if (viewer.kind === "local") return { allow: true, claim: false };
-  if (!access.ownerSub) {
-    if (viewer.kind === "person") return { allow: true, claim: true };
-    return {
-      allow: false,
-      status: 403,
-      error: "A signed-in person has to make the first save. An API key can edit after an owner is set."
-    };
+  if (viewer.kind === "person") {
+    if (!isEditor(viewer)) {
+      return {
+        allow: false,
+        status: 403,
+        error: "Only the signed-in scorecard owner can save changes."
+      };
+    }
+    return { allow: true, claim: access.ownerSub !== viewer.sub };
   }
-  if (viewer.kind === "person" && viewer.sub === access.ownerSub) return { allow: true, claim: false };
-  if (viewer.kind === "key" && access.ownerUserId !== null && viewer.ownerUserId !== null && viewer.ownerUserId === access.ownerUserId) {
+  if (access.ownerSub && viewer.kind === "key" && access.ownerUserId !== null && viewer.ownerUserId !== null && viewer.ownerUserId === access.ownerUserId) {
     return { allow: true, claim: false };
   }
   return {
     allow: false,
     status: 403,
-    error: "Only the signed-in owner who claimed this scorecard can save changes."
+    error: "Only the signed-in scorecard owner can save changes."
   };
 }
 function sessionFor(viewer, access, persistence) {

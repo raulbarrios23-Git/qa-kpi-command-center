@@ -71,7 +71,7 @@ GitHub Pages serves the **`docs/` folder on the `main` branch**. The site root i
 
 The hosted Grok Build app is the same UI plus the API. `cursor-app.json` asks for Postgres, and `migrations/001_init.sql` creates `scorecard_document` and `app_access`. On an empty database the server loads `config/kpis.json`. Later saves stay in Postgres. Restarting does not reseed a database that already has a document.
 
-There is no password in this repo. When `CURSOR_APP_ID` or `VERCEL` is set, writes require a Grok Build identity token (`x-cursor-identity-v2` or `x-cursor-identity`), verified against the platform issuer. The first signed-in person to save becomes the editor. Later saves must be that person, or an API key owned by that user. Anonymous visitors can read. Locally, with neither variable set, the server allows writes so you can try Admin, and it says so on the page.
+There is no password in this repo. When `CURSOR_APP_ID` or `VERCEL` is set, writes require a Grok Build identity token (`x-cursor-identity-v2` or `x-cursor-identity`), verified against the platform issuer. Only the signed-in owner account can save. An API key owned by that account can save after the owner has claimed the scorecard. Anonymous visitors can read. Locally, with neither variable set, the server allows writes so you can try Admin, and it says so on the page.
 
 ## Data model
 
