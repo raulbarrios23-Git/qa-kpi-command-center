@@ -2,7 +2,7 @@ import type { IncomingMessage } from "node:http";
 
 export type Viewer =
   | { kind: "local"; sub: string; name: string; userId: number }
-  | { kind: "person"; sub: string; name: string; userId: number; email: string }
+  | { kind: "person"; sub: string; name: string; userId: number; email: string; emailVerified: boolean }
   | { kind: "key"; sub: string; name: string; ownerUserId: number | null }
   | { kind: "anonymous"; reason: string };
 
@@ -31,6 +31,17 @@ const LOCAL_VIEWER: Viewer = {
   name: "Raul Barrios",
   userId: 0,
 };
+
+/** Only this signed-in Cursor account may edit the hosted scorecard. */
+const EDITOR_EMAIL = "raulbarrios23@gmail.com";
+
+function isEditor(viewer: Viewer): boolean {
+  return (
+    viewer.kind === "person" &&
+    viewer.emailVerified &&
+    viewer.email.trim().toLowerCase() === EDITOR_EMAIL
+  );
+}
 
 export function headerValue(req: IncomingMessage, name: string): string {
   const raw = req.headers[name.toLowerCase()];
@@ -127,6 +138,7 @@ function viewerFromClaims(claims: Record<string, unknown>): Viewer {
     name,
     userId: Number(user[1]),
     email: typeof claims.email === "string" ? claims.email : "",
+    emailVerified: claims.email_verified === true,
   };
 }
 
@@ -149,16 +161,18 @@ export function writeDecision(
     };
   }
   if (viewer.kind === "local") return { allow: true, claim: false };
-  if (!access.ownerSub) {
-    if (viewer.kind === "person") return { allow: true, claim: true };
-    return {
-      allow: false,
-      status: 403,
-      error: "A signed-in person has to make the first save. An API key can edit after an owner is set.",
-    };
+  if (viewer.kind === "person") {
+    if (!isEditor(viewer)) {
+      return {
+        allow: false,
+        status: 403,
+        error: "Only the signed-in scorecard owner can save changes.",
+      };
+    }
+    return { allow: true, claim: access.ownerSub !== viewer.sub };
   }
-  if (viewer.kind === "person" && viewer.sub === access.ownerSub) return { allow: true, claim: false };
   if (
+    access.ownerSub &&
     viewer.kind === "key" &&
     access.ownerUserId !== null &&
     viewer.ownerUserId !== null &&
@@ -169,7 +183,7 @@ export function writeDecision(
   return {
     allow: false,
     status: 403,
-    error: "Only the signed-in owner who claimed this scorecard can save changes.",
+    error: "Only the signed-in scorecard owner can save changes.",
   };
 }
 

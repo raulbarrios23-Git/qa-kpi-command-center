@@ -248,11 +248,37 @@ describe("published web handler", () => {
       handler,
     );
     expect(denied.status).toBe(401);
+
+    const nodeLike = await handleWebRequest(
+      {
+        method: "GET",
+        url: "/api/scorecard",
+        headers: { accept: "application/json" },
+      },
+      handler,
+    );
+    expect(nodeLike.status).toBe(200);
+    const nodeDoc = (await nodeLike.json()) as Scorecard;
+    expect(nodeDoc.kpis.length).toBeGreaterThan(0);
+
+    const nodeWrite = await handleWebRequest(
+      {
+        method: "PUT",
+        url: "/api/scorecard",
+        headers: { "content-type": "application/json" },
+        arrayBuffer: async () => {
+          const bytes = new TextEncoder().encode(JSON.stringify({ ...seed, meta: { ...seed.meta, lede: "Nope." } }));
+          return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        },
+      },
+      handler,
+    );
+    expect(nodeWrite.status).toBe(401);
   });
 });
 
 describe("hosted write protection", () => {
-  it("requires a signed Grok Build identity and keeps the first person as owner", async () => {
+  it("requires the signed-in owner account and rejects any other Cursor sign-in", async () => {
     const { publicKey, privateKey } = await crypto.subtle.generateKey(
       { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
       true,
@@ -268,7 +294,15 @@ describe("hosted write protection", () => {
     const anonymous = await json(base, "/api/kpis/escape-rate", { method: "DELETE" });
     expect(anonymous.response.status).toBe(401);
 
-    const ownerToken = await sign(privateKey, claims("user:42", "Raul Barrios"));
+    const strangerToken = await sign(privateKey, claims("user:7", "Someone Else", "someone@example.com"));
+    const strangerFirst = await json(base, "/api/meta", {
+      method: "PUT",
+      headers: { "x-cursor-identity-v2": strangerToken, "content-type": "application/json" },
+      body: JSON.stringify({ ...(await readSeed(seedPath)).meta, lede: "Stranger edit." }),
+    });
+    expect(strangerFirst.response.status).toBe(403);
+
+    const ownerToken = await sign(privateKey, claims("user:42", "Raul Barrios", "Raulbarrios23@gmail.com"));
     const owned = await json(base, "/api/meta", {
       method: "PUT",
       headers: { authorization: "nope", "x-cursor-identity-v2": ownerToken, "content-type": "application/json" },
@@ -276,10 +310,9 @@ describe("hosted write protection", () => {
     });
     expect(owned.response.status).toBe(200);
 
-    const otherToken = await sign(privateKey, claims("user:7", "Someone Else"));
     const denied = await json(base, "/api/reset-seed", {
       method: "POST",
-      headers: { "x-cursor-identity-v2": otherToken },
+      headers: { "x-cursor-identity-v2": strangerToken },
     });
     expect(denied.response.status).toBe(403);
 
@@ -308,14 +341,15 @@ describe("hash routes", () => {
   });
 });
 
-function claims(sub: string, name: string) {
+function claims(sub: string, name: string, email = "someone@example.com") {
   return {
     iss: "https://issuer.test",
     aud: "app_test",
     sub,
     exp: Math.floor(Date.now() / 1000) + 600,
     name,
-    email: "raul@example.com",
+    email,
+    email_verified: true,
     kind: "person",
     app_visibility: "public",
   };
